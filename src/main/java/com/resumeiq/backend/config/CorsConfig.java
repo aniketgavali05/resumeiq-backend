@@ -19,7 +19,7 @@ public class CorsConfig {
 
         // Allowed frontend origins
         config.setAllowedOrigins(List.of(
-            "https://resumeiq-one-gamma.vercel.app",
+            "https://resumeiq-k75mb22t4-aniketgavali05s-projects.vercel.app",
             "http://localhost:3000"
         ));
 
