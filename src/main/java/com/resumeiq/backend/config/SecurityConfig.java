@@ -42,52 +42,51 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
-                // Disable CSRF for stateless JWT authentication
-                .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable())
 
-                // Enable the centralized CORS configuration
-                .cors(cors ->
-                        cors.configurationSource(corsConfigurationSource)
+            .cors(cors ->
+                cors.configurationSource(corsConfigurationSource)
+            )
+
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
                 )
+            )
 
-                // JWT-based stateless session
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
-                )
+            .authorizeHttpRequests(auth -> auth
 
-                .authorizeHttpRequests(auth -> auth
+                // Allow CORS preflight requests
+                .requestMatchers(
+                    HttpMethod.OPTIONS, "/**"
+                ).permitAll()
 
-                        // Allow browser CORS preflight requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // Public authentication endpoints
+                .requestMatchers(
+                    "/",
+                    "/api/auth/**",
+                    "/api/ats/**",
+                    "/uploads/profile-images/**",
+                    "/error"
+                ).permitAll()
 
-                        // Public endpoints
-                        .requestMatchers(
-                                "/",
-                                "/api/auth/**",
-                                "/api/dashboard/**",
-                                "/api/ats/**",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/uploads/profile-images/**",
-                                "/error"
-                        ).permitAll()
+                // Keep Swagger available only in development
+                // Remove these endpoints from production access
+                .requestMatchers(
+                    "/swagger-ui/**",
+                    "/v3/api-docs/**"
+                ).denyAll()
 
-                        // All remaining endpoints require authentication
-                        .anyRequest().authenticated()
-                )
+                // All other endpoints require authentication
+                .anyRequest().authenticated()
+            )
 
-                // Authentication provider
-                .authenticationProvider(
-                        authenticationProvider()
-                )
+            .authenticationProvider(authenticationProvider())
 
-                // JWT filter
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class
-                );
+            .addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
+            );
 
         return http.build();
     }
@@ -96,15 +95,13 @@ public class SecurityConfig {
     public AuthenticationProvider authenticationProvider() {
 
         DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider();
+            new DaoAuthenticationProvider();
 
         provider.setUserDetailsService(
-                customUserDetailsService
+            customUserDetailsService
         );
 
-        provider.setPasswordEncoder(
-                passwordEncoder
-        );
+        provider.setPasswordEncoder(passwordEncoder);
 
         return provider;
     }
