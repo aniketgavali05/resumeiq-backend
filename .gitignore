@@ -33,3 +33,11 @@ build/
 .vscode/
 
 uploads/
+
+/resources
+
+# Ignore application properties
+**/application.properties
+
+# Allow example configuration file
+!**/application-example.properties

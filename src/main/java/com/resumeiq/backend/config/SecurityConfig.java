@@ -1,7 +1,9 @@
+
 package com.resumeiq.backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -11,6 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import com.resumeiq.backend.security.CustomUserDetailsService;
 import com.resumeiq.backend.security.JwtAuthenticationFilter;
@@ -34,14 +37,20 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
+            HttpSecurity http,
+            CorsConfigurationSource corsConfigurationSource
     ) throws Exception {
 
         http
+                // Disable CSRF for stateless JWT authentication
                 .csrf(csrf -> csrf.disable())
 
-                .cors(cors -> {})
+                // Enable the centralized CORS configuration
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource)
+                )
 
+                // JWT-based stateless session
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
@@ -50,6 +59,10 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Allow browser CORS preflight requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Public endpoints
                         .requestMatchers(
                                 "/",
                                 "/api/auth/**",
@@ -61,13 +74,16 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
 
+                        // All remaining endpoints require authentication
                         .anyRequest().authenticated()
                 )
 
+                // Authentication provider
                 .authenticationProvider(
                         authenticationProvider()
                 )
 
+                // JWT filter
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class

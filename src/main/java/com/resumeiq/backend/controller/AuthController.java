@@ -1,8 +1,12 @@
+
 package com.resumeiq.backend.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.resumeiq.backend.request.LoginRequest;
 import com.resumeiq.backend.request.RegisterRequest;
@@ -14,7 +18,6 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 @Validated
 public class AuthController {
 
@@ -28,25 +31,31 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthenticationResponse>> register(
             @Valid @RequestBody RegisterRequest request) {
 
-        AuthenticationResponse response = authService.register(request);
+        AuthenticationResponse response =
+                authService.register(request);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "User registered successfully",
-                        response));
+                        response
+                )
+        );
     }
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthenticationResponse>> login(
             @Valid @RequestBody LoginRequest request) {
 
-        AuthenticationResponse response = authService.login(request);
+        AuthenticationResponse response =
+                authService.login(request);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Login successful",
-                        response));
+                        response
+                )
+        );
     }
 }
